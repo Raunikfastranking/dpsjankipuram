@@ -15,19 +15,159 @@ if (!empty($slug) && !empty($blogData22['data'])) {
     }
 }
 
-
+$baseHost = (!empty($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'dpsjankipuram.com');
+$baseScheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
 ?>
 
 <html lang="en">
 
 <head>
-    <base href="https://dpsjankipuram.com">
+    <base href="<?= $baseScheme ?>://<?= htmlspecialchars($baseHost) ?>/">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= $selectedBlog ? htmlspecialchars($selectedBlog['meta_title']) : 'Blog Detail' ?></title>
     <meta name="description" content="<?= $selectedBlog ? htmlspecialchars($selectedBlog['meta_description']) : 'Blog Detail' ?>">
     <meta name="keywords" content="">
     <?php include "includes/head.php" ?>
+    <style>
+        /* Editor content — render exactly as saved in CMS */
+        .blog-content {
+            font-family: inherit;
+        }
+
+        .blog-content *,
+        .blog-content *::before,
+        .blog-content *::after {
+            box-sizing: border-box;
+        }
+
+        /* Fix: Google Docs/CMS paste sets li { white-space: pre } which pushes
+           the bullet text to the next line. Force normal wrapping so the
+           bullet stays inline with its text. */
+        .blog-content li,
+        .blog-content li[style],
+        .blog-content li p,
+        .blog-content li span {
+            white-space: normal !important;
+        }
+
+        .blog-content li p {
+            display: inline !important;
+            margin: 0 !important;
+        }
+
+        .blog-content li {
+            display: list-item !important;
+            margin-bottom: 6px;
+        }
+
+        .blog-content ul {
+            list-style: disc outside !important;
+            padding-inline-start: 40px !important;
+            margin: 10px 0 16px !important;
+        }
+
+        .blog-content ol {
+            list-style: decimal outside !important;
+            padding-inline-start: 40px !important;
+            margin: 10px 0 16px !important;
+        }
+
+        /* Headings inside editor markup — keep editor's inline size but
+           restore block display, weight and spacing reset by Tailwind. */
+        .blog-content h1,
+        .blog-content h2,
+        .blog-content h3,
+        .blog-content h4,
+        .blog-content h5,
+        .blog-content h6 {
+            display: block !important;
+            font-weight: 700 !important;
+            color: inherit;
+        }
+
+        .blog-content h2 {
+            font-size: 22px !important;
+            margin: 24px 0 10px !important;
+            line-height: 1.3 !important;
+        }
+
+        .blog-content h3 {
+            font-size: 18px !important;
+            margin: 18px 0 8px !important;
+            line-height: 1.35 !important;
+        }
+
+        .blog-content h4 {
+            font-size: 16px !important;
+            margin: 14px 0 6px !important;
+        }
+
+        /* Links */
+        .blog-content a {
+            color: #1a56db;
+            text-decoration: underline;
+        }
+
+        .blog-content a:hover {
+            color: #2B3C6B;
+        }
+
+        /* Media */
+        .blog-content img {
+            max-width: 100% !important;
+            height: auto !important;
+        }
+
+        .blog-content iframe,
+        .blog-content video {
+            max-width: 100% !important;
+        }
+
+        /* Tables */
+        .blog-content table {
+            width: 100% !important;
+            max-width: 100% !important;
+            border-collapse: collapse !important;
+            display: block;
+            overflow-x: auto;
+        }
+
+        .blog-content table tbody {
+            display: table;
+            width: 100%;
+        }
+
+        .blog-content table td,
+        .blog-content table th {
+            padding: 8px 10px;
+            border: 1px solid #e5e7eb;
+            vertical-align: top;
+        }
+
+        /* Blockquote */
+        .blog-content blockquote {
+            margin: 16px 0;
+            padding: 10px 16px;
+            border-left: 4px solid #2B3C6B;
+            background: #f8f9fb;
+            font-style: italic;
+        }
+
+        @media (max-width: 640px) {
+            .blog-content h2 {
+                font-size: 19px !important;
+            }
+
+            .blog-content h3 {
+                font-size: 16px !important;
+            }
+
+            .blog-content {
+                font-size: 16px;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -78,9 +218,9 @@ if (!empty($slug) && !empty($blogData22['data'])) {
                     </h1>
 
                     <!-- MAIN DESCRIPTION -->
-                    <p class="text-[#70747F] text-[20px] mb-10">
+                    <div class="blog-content text-[#70747F] text-[20px] mb-10">
                         <?= $selectedBlog['main_description'] ?>
-                    </p>
+                    </div>
 
                     <!-- BLOG SECTIONS -->
                     <?php foreach ($selectedBlog['blogdetails'] as $detail): ?>
@@ -94,9 +234,9 @@ if (!empty($slug) && !empty($blogData22['data'])) {
                                 <?= htmlspecialchars($detail['title']) ?>
                             </h2>
 
-                            <p class="w-[90%] text-[#70747F] text-[20px] mt-2">
+                            <div class="blog-content w-full text-[#70747F] text-[20px] mt-2">
                                 <?= $detail['description'] ?>
-                            </p>
+                            </div>
 
                         </div>
                     <?php endforeach; ?>

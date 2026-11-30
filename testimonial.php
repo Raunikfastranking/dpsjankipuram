@@ -159,6 +159,72 @@ if (empty($image_testimonials)) {
             display: block !important;
         }
 
+        /* Carousel arrows */
+        .glide__arrows {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            transform: translateY(-50%);
+            pointer-events: none;
+            z-index: 30;
+        }
+
+        .glide__arrow {
+            pointer-events: auto;
+            position: absolute;
+            top: 0;
+            transform: translateY(-50%);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+        }
+
+        .glide__arrow:hover {
+            transform: translateY(-50%) scale(1.08);
+        }
+
+        .glide__arrow--left {
+            left: -16px;
+            background: #ffffff;
+            color: #333333;
+        }
+
+        .glide__arrow--right {
+            right: -16px;
+            background: #f4c10f;
+            color: #1a1a1a;
+        }
+
+        .glide__arrow--disabled {
+            opacity: 0.35;
+            pointer-events: none;
+        }
+
+        @media (max-width: 640px) {
+            .glide__arrow {
+                width: 38px;
+                height: 38px;
+                font-size: 13px;
+            }
+
+            .glide__arrow--left {
+                left: -8px;
+            }
+
+            .glide__arrow--right {
+                right: -8px;
+            }
+        }
+
         .img-popup {
             position: fixed;
             top: 0;
@@ -336,7 +402,7 @@ if (empty($image_testimonials)) {
                                 <li class="tab-link" data-tab="tab-2">Video Testimonials</li>
                             </ul>
 
-                            <div id="tab-1" class="tab-content current Testimonials">
+                            <div id="tab-1" class="tab-content current Testimonials relative">
                                 <div class="overflow-hidden mt-1" data-glide-el="track">
                                     <ul class="glide__slides">
                                         <?php
@@ -368,9 +434,17 @@ if (empty($image_testimonials)) {
                                         ?>
                                     </ul>
                                 </div>
+                                <div class="glide__arrows" data-glide-el="controls[nav]">
+                                    <button class="glide__arrow glide__arrow--left" data-glide-dir="<" aria-label="Previous testimonial">
+                                        <i class="fa-solid fa-chevron-left"></i>
+                                    </button>
+                                    <button class="glide__arrow glide__arrow--right" data-glide-dir=">" aria-label="Next testimonial">
+                                        <i class="fa-solid fa-chevron-right"></i>
+                                    </button>
+                                </div>
                             </div>
 
-                            <div id="tab-2" class="tab-content Testimonials2">
+                            <div id="tab-2" class="tab-content Testimonials2 relative">
                                 <div class="overflow-hidden mt-1" data-glide-el="track">
                                     <ul class="glide__slides">
                                         <?php
@@ -413,6 +487,14 @@ if (empty($image_testimonials)) {
                                         ?>
                                     </ul>
                                 </div>
+                                <div class="glide__arrows" data-glide-el="controls[nav]">
+                                    <button class="glide__arrow glide__arrow--left" data-glide-dir="<" aria-label="Previous video">
+                                        <i class="fa-solid fa-chevron-left"></i>
+                                    </button>
+                                    <button class="glide__arrow glide__arrow--right" data-glide-dir=">" aria-label="Next video">
+                                        <i class="fa-solid fa-chevron-right"></i>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -433,6 +515,10 @@ if (empty($image_testimonials)) {
 
         function initGlide(selector, perViewCount) {
             const slideCount = document.querySelectorAll(selector + ' .glide__slides > li').length;
+            const arrows = document.querySelector(selector + ' .glide__arrows');
+            if (arrows && slideCount <= 1) {
+                arrows.style.display = 'none';
+            }
             const perView = Math.min(perViewCount || 2, Math.max(1, slideCount));
             return new Glide(selector, {
                 type: slideCount > 1 ? 'carousel' : 'slider',
@@ -469,6 +555,9 @@ if (empty($image_testimonials)) {
             if (slideCount1 > 0) {
                 glide1 = initGlide('.Testimonials', 2);
                 glide1.mount();
+            } else {
+                const arrows1 = document.querySelector('.Testimonials .glide__arrows');
+                if (arrows1) arrows1.style.display = 'none';
             }
 
             const tabs = document.querySelectorAll(".tab-link");
@@ -496,6 +585,9 @@ if (empty($image_testimonials)) {
                             } else {
                                 setTimeout(() => glide2.update(), 50);
                             }
+                        } else {
+                            const arrows2 = document.querySelector('.Testimonials2 .glide__arrows');
+                            if (arrows2) arrows2.style.display = 'none';
                         }
                     } else {
                         const iframes = document.querySelectorAll("#tab-2 iframe");
