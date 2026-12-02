@@ -97,10 +97,10 @@ include "includes/apis.php";
                         </div>
                     </div> -->
                     <div class="sm:flex gap-10 ">
-                         <div class="w-[50%]">
-                            <img src="<?= $laboratories_data['data']['sections'][1]['columns'][0]['image_path'] ?? "" ?>" alt="">
+                         <div class="sm:w-[50%]">
+                            <img src="<?= $laboratories_data['data']['sections'][1]['columns'][0]['image_path'] ?? "" ?>" class="sm:w-auto w-[100%]" alt="">
                         </div>
-                        <div class="w-[50%]">
+                        <div class="sm:w-[50%]">
                               <?= $laboratories_data['data']['sections'][1]['columns'][1]['content'] ?? "" ?>
                             <!-- <div class="mt-4 text-gray-600">
                                 <br>  <strong class="text-gray-600 font-[600]">Science Lab: </strong>

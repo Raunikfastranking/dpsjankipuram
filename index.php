@@ -1972,7 +1972,7 @@ $showPopup = !empty(trim($image)); // show popup only if image exists
                             class="block w-[10px] h-[10px] transition-colors duration-300 rounded-full bg-gray-300 focus:outline-none"></span></button>
                 </div> -->
                 <div class="text-center mt-3">
-                    <a href="photo-gallery.php"
+                    <a href="photo-gallery"
                         class="text-[16px]font-[600] rounded-[20px] p-[5px] px-4 border-[1px] border-blue-main  hover:bg-[#005224] hover:text-white hover:boder-[#FED72B]">View
                         All</a>
                 </div>
