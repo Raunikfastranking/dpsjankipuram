@@ -11,6 +11,109 @@ include "includes/apis.php";
     <title><?= $resultsandacademics_data['data']['title'] ?? "" ?></title>
     <meta name="description" content="<?= $resultsandacademics_data['data']['meta_description'] ?? "" ?>">
     <meta name="keywords" content="<?= $resultsandacademics_data['data']['meta_keywords'] ?? "" ?>">
+    <style>
+        html, body {
+            overflow-x: hidden;
+            max-width: 100%;
+        }
+
+        .results-academic-content,
+        .results-academic-content * {
+            box-sizing: border-box !important;
+        }
+
+        /* Override hardcoded desktop widths pasted from CMS */
+        .results-academic-content div,
+        .results-academic-content div[style] {
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+        }
+
+        .results-academic-content div[style*="width: 1280px"],
+        .results-academic-content div[style*="width:1280px"],
+        .results-academic-content div[style*="width: 1240px"],
+        .results-academic-content div[style*="width:1240px"],
+        .results-academic-content div[style*="width: 1024px"] {
+            width: 100% !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+        }
+
+        /* Table Container - smooth horizontal scrolling on mobile */
+        .results-academic-content .overflow-x-auto,
+        .results-academic-content div.relative.overflow-x-auto,
+        .results-table-scroll {
+            width: 100% !important;
+            max-width: 100% !important;
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch !important;
+            display: block !important;
+            margin-top: 1rem;
+            margin-bottom: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e5e7eb;
+        }
+
+        /* Table & Cells */
+        .results-academic-content table {
+            width: 100% !important;
+            min-width: 580px !important;
+            max-width: none !important;
+            border-collapse: collapse !important;
+            margin: 0 !important;
+        }
+
+        .results-academic-content table colgroup {
+            display: none !important;
+        }
+
+        .results-academic-content table th,
+        .results-academic-content table td {
+            box-sizing: border-box !important;
+            white-space: normal !important;
+            word-break: normal !important;
+        }
+
+        @media (max-width: 768px) {
+            .results-academic-content table {
+                min-width: 520px !important;
+            }
+
+            .results-academic-content table th,
+            .results-academic-content table td {
+                padding: 10px 8px !important;
+                font-size: 13px !important;
+                line-height: 1.4 !important;
+            }
+
+            /* Column 1: Sr No */
+            .results-academic-content table td:first-child,
+            .results-academic-content table th:first-child {
+                width: 50px !important;
+                min-width: 45px !important;
+                max-width: 55px !important;
+                text-align: center !important;
+            }
+
+            /* Column 2: Documents/Information */
+            .results-academic-content table td:nth-child(2),
+            .results-academic-content table th:nth-child(2) {
+                width: auto !important;
+                min-width: 260px !important;
+            }
+
+            /* Column 3: Document Link */
+            .results-academic-content table td:nth-child(3),
+            .results-academic-content table th:nth-child(3) {
+                width: 100px !important;
+                min-width: 90px !important;
+                text-align: center !important;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -36,7 +139,7 @@ include "includes/apis.php";
         </div>
 
         <div class="flex m-5" aria-label="Breadcrumb">
-            <ol class="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
+            <ol class="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse flex-wrap">
                 <li class="inline-flex items-center">
                     <a href="/" class="inline-flex items-center text-sm font-medium text-blue-main">
                         Home
@@ -66,9 +169,18 @@ include "includes/apis.php";
             </ol>
         </div>
 
-       
-        <div class="mt-8 mx-3 2xl:w-[1280px] lg:w-[1024px] md:w-[767px] sm:w-[640px] sm:mx-auto sm:px-5 px-3">
-            <?= $resultsandacademics_data['data']['sections'][1]['content'] ?? "" ?>
+        <?php
+        $academic_content = $resultsandacademics_data['data']['sections'][1]['content'] ?? "";
+        // Clean up fixed desktop/print widths pasted from CMS rich editor
+        $academic_content = preg_replace('/width:\s*12[84]0px;?/i', 'width: 100%; max-width: 100%;', $academic_content);
+        $academic_content = preg_replace('/width:\s*\d+pt;?/i', '', $academic_content);
+        $academic_content = preg_replace('/\s+width=[\x22\x27]\d+[\x22\x27]/i', '', $academic_content);
+        ?>
+        <div class="results-academic-content w-full max-w-full overflow-hidden">
+            <div class="mt-8 mx-auto 2xl:w-[1280px] lg:w-[1024px] md:w-[767px] sm:w-[640px] w-full px-3 sm:px-5">
+                <?= $academic_content ?>
+            </div>
+        </div>
            <!-- <div class="sm:mt-10 relative">
                 <div>
                     <div class="md:w-[100%]">
