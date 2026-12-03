@@ -122,6 +122,7 @@ function dps_get_current_page_endpoint_keys(array $endpoints): array
         'school-guidelines' => ['schoolguidelines_data'],
         'debriefing-sessions' => ['debriefing_data'],
         'awards-and-accolades' => ['awards_data'],
+        'campus-tour' => ['campustour_data'],
     ];
 
     if (isset($aliasMap[$script])) {
@@ -336,7 +337,8 @@ $endpoints = [
     'route_data' => '/get-bus-routes/10',
     'blogData' => '/blogs/branch/10',
     'testimonial_data' => '/pages/testimonials-page-jankipuram',
-    'terms_and_conditions' => '/pages/terms-and-conditions-page-jankipuram'
+    'terms_and_conditions' => '/pages/terms-and-conditions-page-jankipuram',
+    'campustour_data' => '/pages/id/11523'
 ];
 
 $data = fetchMultipleApiData($endpoints);
@@ -434,5 +436,6 @@ $route_data = $data['route_data'];
 $blogData = $data['blogData'];
 $testimonial_data = $data['testimonial_data'];
 $terms_and_conditions = $data['terms_and_conditions'];
+$campustour_data = $data['campustour_data'];
 
 require_once __DIR__ . '/alt-helper.php';
