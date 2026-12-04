@@ -37,6 +37,48 @@ function dps_get_youtube_embed_url(?string $videoUrl): string {
     return $videoUrl;
 }
 
+/**
+ * Resolve any video link (YouTube, YouTube Shorts, Instagram reel/post,
+ * Facebook video/reel, Vimeo, or a direct video file) into an embeddable source.
+ *
+ * Returns ['src' => string, 'kind' => 'iframe'|'video'|'none']
+ */
+function dps_get_video_embed(?string $videoUrl): array {
+    $videoUrl = trim((string)$videoUrl);
+    if ($videoUrl === '') return ['src' => '', 'kind' => 'none'];
+
+    $host = strtolower((string)parse_url($videoUrl, PHP_URL_HOST));
+
+    // YouTube / YouTube Shorts
+    if ($host !== '' && (strpos($host, 'youtube.com') !== false || strpos($host, 'youtu.be') !== false || strpos($host, 'youtube-nocookie.com') !== false)) {
+        return ['src' => dps_get_youtube_embed_url($videoUrl), 'kind' => 'iframe'];
+    }
+
+    // Vimeo
+    if (strpos($host, 'vimeo.com') !== false) {
+        return ['src' => dps_get_youtube_embed_url($videoUrl), 'kind' => 'iframe'];
+    }
+
+    // Instagram reel / post / tv
+    if (strpos($host, 'instagram.com') !== false && preg_match('#/(reels?|p|tv)/([A-Za-z0-9_-]+)#i', $videoUrl, $m)) {
+        $type = strtolower($m[1]) === 'reels' ? 'reel' : strtolower($m[1]);
+        return ['src' => 'https://www.instagram.com/' . $type . '/' . $m[2] . '/embed', 'kind' => 'iframe'];
+    }
+
+    // Facebook video / reel / watch / fb.watch links
+    if (strpos($host, 'facebook.com') !== false || strpos($host, 'fb.watch') !== false || $host === 'fb.com') {
+        return ['src' => 'https://www.facebook.com/plugins/video.php?href=' . rawurlencode($videoUrl) . '&show_text=false', 'kind' => 'iframe'];
+    }
+
+    // Direct video file URL (.mp4, .webm, ...)
+    if (preg_match('/\.(mp4|webm|ogg|ogv|mov|m4v)(\?.*)?$/i', $videoUrl)) {
+        return ['src' => $videoUrl, 'kind' => 'video'];
+    }
+
+    // Fallback: keep previous behaviour (YouTube-style parse, else raw URL)
+    return ['src' => dps_get_youtube_embed_url($videoUrl), 'kind' => 'iframe'];
+}
+
 $videos = [];
 foreach (($testimonial_data['data']['sections'] ?? []) as $sec) {
     if (($sec['section_type'] ?? '') === 'video' || ($sec['layout'] ?? '') === 'video' || stripos($sec['title'] ?? '', 'video') !== false) {
@@ -455,7 +497,8 @@ if (empty($image_testimonials)) {
                                             foreach ($videos as $video) {
                                                 $mediaFile = $video["media_file"] ?? '';
                                                 $mediaUrl = $video["media_url"] ?? $video["video_url"] ?? '';
-                                                $embedUrl = dps_get_youtube_embed_url($mediaUrl);
+                                                $embed = dps_get_video_embed($mediaUrl);
+                                                $embedUrl = $embed['src'];
 
                                                 if (empty($embedUrl) && empty($mediaFile)) {
                                                     continue;
@@ -467,6 +510,10 @@ if (empty($image_testimonials)) {
                                                         <?php if (!empty($mediaFile)) { ?>
                                                             <video class="w-full h-[240px] sm:h-[300px] rounded-xl object-cover" controls>
                                                                 <source src="<?= $api_url ?>/<?= ltrim($mediaFile, '/') ?>" type="video/mp4">
+                                                            </video>
+                                                        <?php } elseif ($embed['kind'] === 'video') { ?>
+                                                            <video class="w-full h-[240px] sm:h-[300px] rounded-xl object-cover" controls preload="metadata">
+                                                                <source src="<?= htmlspecialchars($embedUrl, ENT_QUOTES, 'UTF-8') ?>">
                                                             </video>
                                                         <?php } else { ?>
                                                             <iframe class="w-full h-[240px] sm:h-[300px] rounded-xl"
